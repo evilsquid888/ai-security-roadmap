@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI/ML Security Assessment Roadmap</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #060a0e;
+    --surface: #0c1117;
+    --border: #1a2332;
+    --border-light: #223044;
+    --text: #c9d6e3;
+    --text-muted: #8899aa;
+    --text-dim: #5a7088;
+    --text-faint: #3d5068;
+    --text-ghost: #2a3a4e;
+    --accent: #00d4ff;
+    --white: #eaf0f6;
+    --green: #22c55e;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'JetBrains Mono', 'SF Mono', 'Fira Code', monospace;
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.5;
+  }
+
+  .header {
+    padding: 48px 32px 0;
+    border-bottom: 1px solid #0f1a25;
+    background: linear-gradient(180deg, #080e15 0%, var(--bg) 100%);
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -120px;
+    right: -80px;
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, rgba(0,212,255,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(0,212,255,0.2), transparent);
+  }
+  .header-inner { max-width: 960px; margin: 0 auto; position: relative; }
+  .header-tag { font-size: 11px; letter-spacing: 4px; color: var(--accent); font-weight: 700; text-transform: uppercase; display: flex; align-items: center; gap: 8px; }
+  .header-tag::before { content: ''; display: inline-block; width: 8px; height: 8px; background: var(--accent); border-radius: 50%; box-shadow: 0 0 12px var(--accent); animation: pulse-dot 2s ease-in-out infinite; }
+  @keyframes pulse-dot { 0%,100%{opacity:1;box-shadow:0 0 12px var(--accent)} 50%{opacity:0.6;box-shadow:0 0 4px var(--accent)} }
+  .header h1 { font-size: 36px; font-weight: 800; color: var(--white); margin: 8px 0; letter-spacing: -1px; line-height: 1.1; }
+  .header h1 span { color: var(--accent); }
+  .header p { font-size: 14px; color: var(--text-dim); max-width: 520px; line-height: 1.6; margin-top: 12px; font-family: 'IBM Plex Sans', sans-serif; }
+
+  .overall-progress { margin-top: 20px; display: flex; align-items: center; gap: 14px; }
+  .overall-progress-bar { flex: 1; height: 8px; background: #0f1a25; border-radius: 4px; overflow: hidden; border: 1px solid #1a2332; }
+  .overall-progress-fill { height: 100%; border-radius: 3px; transition: width 0.5s ease, background 0.3s; background: linear-gradient(90deg, var(--accent), #06b6d4); }
+  .overall-progress-text { font-size: 12px; font-weight: 700; color: var(--text-faint); min-width: 42px; text-align: right; }
+  .overall-progress-label { font-size: 10px; letter-spacing: 2px; color: var(--text-faint); font-weight: 700; text-transform: uppercase; }
+
+  .tabs { display: flex; gap: 0; margin-top: 20px; flex-wrap: wrap; }
+  .tab { padding: 10px 20px; font-size: 12px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; background: transparent; color: var(--text-faint); border: 1px solid transparent; border-bottom: 1px solid var(--border-light); cursor: pointer; font-family: inherit; border-radius: 6px 6px 0 0; transition: all 0.2s; }
+  .tab.active { background: #0f1a25; color: var(--white); border-color: var(--border-light); border-bottom-color: #0f1a25; }
+  .tab:hover:not(.active) { color: var(--text-muted); }
+
+  .content { max-width: 960px; margin: 0 auto; padding: 32px 32px 80px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .phase { position: relative; margin-bottom: 4px; }
+  .phase-connector { position: absolute; left: 19px; top: 44px; bottom: -4px; width: 2px; }
+  .phase-header { width: 100%; display: flex; align-items: center; gap: 16px; padding: 14px 16px; background: transparent; border: 1px solid transparent; border-radius: 10px; cursor: pointer; text-align: left; font-family: inherit; transition: all 0.25s ease; color: var(--text); }
+  .phase-header:hover { background: #0a1018; }
+  .phase.open .phase-header { background: var(--surface); border-radius: 10px 10px 0 0; }
+  .phase-node { width: 40px; height: 40px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; border: 2px solid; transition: box-shadow 0.3s; position: relative; }
+  .phase.open .phase-node { box-shadow: 0 0 20px rgba(0,212,255,0.1); }
+  .phase-node.completed { background: #14532d !important; border-color: var(--green) !important; }
+  .phase-node.completed::after { content: '✓'; position: absolute; font-size: 16px; color: var(--green); }
+  .phase-label { font-size: 10px; font-weight: 700; letter-spacing: 2px; }
+  .phase-subtitle { font-size: 10px; color: var(--text-faint); letter-spacing: 1px; margin-left: 10px; }
+  .phase-title { font-size: 16px; font-weight: 700; color: var(--white); margin-top: 2px; letter-spacing: 0.5px; }
+  .phase-progress-mini { font-size: 10px; color: var(--text-faint); font-weight: 600; margin-left: 8px; }
+  .phase-progress-mini.done { color: var(--green); }
+  .phase-chevron { font-size: 18px; color: var(--text-faint); transition: transform 0.2s; margin-left: auto; flex-shrink: 0; }
+  .phase.open .phase-chevron { transform: rotate(180deg); }
+  .phase-progress-bar { height: 3px; background: #0f1a25; border-radius: 2px; margin-top: 6px; overflow: hidden; }
+  .phase-progress-fill { height: 100%; border-radius: 2px; transition: width 0.4s ease; }
+
+  .phase-body { display: none; background: var(--surface); border: 1px solid; border-top: none; border-radius: 0 0 10px 10px; padding: 20px 24px 24px; }
+  .phase.open .phase-body { display: block; }
+  .phase-desc { font-size: 13px; color: var(--text-muted); line-height: 1.6; margin-bottom: 20px; border-left: 3px solid; padding-left: 14px; font-family: 'IBM Plex Sans', sans-serif; }
+
+  .topic { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 16px 18px; margin-bottom: 12px; transition: border-color 0.3s; }
+  .topic.completed { border-color: #166534; }
+  .topic:last-child { margin-bottom: 0; }
+  .topic-header { display: flex; align-items: center; gap: 10px; }
+  .topic-checkbox { width: 20px; height: 20px; border-radius: 4px; border: 2px solid var(--border-light); background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.2s; font-size: 12px; color: transparent; font-family: inherit; padding: 0; }
+  .topic-checkbox:hover { border-color: var(--text-dim); }
+  .topic-checkbox.checked { background: #14532d; border-color: var(--green); color: var(--green); }
+  .topic-name { font-size: 13px; font-weight: 700; margin-bottom: 0; display: flex; align-items: center; gap: 8px; flex: 1; }
+  .topic.completed .topic-name { text-decoration: line-through; opacity: 0.6; }
+  .topic-dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
+  .topic-details { font-size: 12px; color: var(--text-dim); line-height: 1.7; font-family: 'IBM Plex Sans', sans-serif; margin-top: 6px; padding-left: 30px; }
+  .topic.completed .topic-details { opacity: 0.4; }
+  .topic-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; padding-top: 10px; border-top: 1px solid #0f1a25; padding-left: 30px; }
+  .topic-link-tag { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-family: 'JetBrains Mono', monospace; padding: 4px 10px; border-radius: 4px; text-decoration: none; transition: all 0.2s; border: 1px solid transparent; }
+  .topic-link-tag.learn { background: #0c2d1e; color: #4ade80; border-color: #166534; }
+  .topic-link-tag.learn:hover { background: #14532d; border-color: #22c55e; box-shadow: 0 0 8px #22c55e22; }
+  .topic-link-tag.tool { background: #0c1a33; color: #93c5fd; border-color: #1e3a5f; }
+  .topic-link-tag.tool:hover { background: #1e3a5f; border-color: #60a5fa; box-shadow: 0 0 8px #60a5fa22; }
+  .topic-link-icon { font-size: 10px; }
+
+  .resources { margin-top: 18px; }
+  .resources-label { font-size: 10px; letter-spacing: 2px; color: var(--text-faint); font-weight: 700; margin-bottom: 8px; }
+  .resource-item { font-size: 12px; color: var(--text-muted); padding: 4px 0; display: flex; align-items: center; gap: 8px; font-family: 'IBM Plex Sans', sans-serif; }
+  .resource-dot { font-size: 8px; }
+  .resource-link { color: var(--text-muted); text-decoration: none; border-bottom: 1px dashed #3d5068; transition: all 0.2s; font-family: 'IBM Plex Sans', sans-serif; }
+  .resource-link:hover { color: var(--white); border-bottom-color: var(--white); }
+  .lab-link { font-size: 14px; font-weight: 700; color: var(--white); text-decoration: none; border-bottom: 1px dashed #3d5068; transition: all 0.2s; display: inline-block; margin-bottom: 2px; }
+  .lab-link:hover { color: #60a5fa; border-bottom-color: #60a5fa; }
+  .cert-link { font-size: 14px; font-weight: 700; color: var(--white); text-decoration: none; border-bottom: 1px dashed #3d5068; transition: all 0.2s; display: inline-block; }
+  .cert-link:hover { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .lab-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px 20px; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; }
+  .lab-focus { font-size: 12px; color: var(--text-dim); margin-top: 2px; font-family: 'IBM Plex Sans', sans-serif; }
+  .lab-badge { font-size: 10px; font-weight: 700; letter-spacing: 1.5px; padding: 4px 10px; border-radius: 4px; }
+  .lab-badge.free { background: #14532d; color: #4ade80; }
+  .lab-badge.paid { background: #7c2d12; color: #f97316; }
+  .lab-badge.freemium { background: #1e3a5f; color: #60a5fa; }
+
+  .cert-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px 20px; margin-bottom: 8px; display: flex; align-items: center; gap: 16px; }
+  .cert-num { width: 32px; height: 32px; border-radius: 6px; background: #0f1a25; border: 1px solid var(--border-light); display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800; color: var(--accent); flex-shrink: 0; }
+  .cert-stage { font-size: 11px; color: var(--text-faint); margin-top: 2px; letter-spacing: 1px; text-transform: uppercase; }
+  .cert-dots { display: flex; gap: 3px; margin-left: auto; flex-shrink: 0; }
+  .cert-dot { width: 8px; height: 8px; border-radius: 2px; }
+  .cert-dot.filled { background: var(--accent); }
+  .cert-dot.empty { background: var(--border); }
+
+  .weekly-day { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px 20px; margin-bottom: 8px; display: flex; align-items: center; gap: 14px; transition: border-color 0.3s; }
+  .weekly-day.checked-day { border-color: #166534; }
+  .weekly-checkbox { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--border-light); background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.2s; font-size: 12px; color: transparent; font-family: inherit; padding: 0; }
+  .weekly-checkbox:hover { border-color: var(--text-dim); }
+  .weekly-checkbox.checked { background: #14532d; border-color: var(--green); color: var(--green); }
+  .weekly-day-name { font-size: 13px; font-weight: 700; min-width: 100px; }
+  .weekly-task { font-size: 12px; color: var(--text-dim); flex: 1; font-family: 'IBM Plex Sans', sans-serif; }
+  .weekly-day.checked-day .weekly-task { opacity: 0.5; text-decoration: line-through; }
+  .weekly-arrow { color: var(--text-faint); font-size: 12px; }
+  .weekly-reset-row { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; padding-top: 16px; border-top: 1px solid #0f1a25; }
+  .weekly-streak { font-size: 12px; color: var(--text-faint); font-family: 'IBM Plex Sans', sans-serif; }
+  .weekly-streak strong { color: var(--green); }
+
+  .intro-text { font-size: 13px; color: var(--text-dim); margin-bottom: 24px; line-height: 1.6; font-family: 'IBM Plex Sans', sans-serif; }
+  .reset-btn { font-size: 10px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; padding: 6px 14px; border-radius: 4px; background: #0f1a25; color: var(--text-faint); border: 1px solid var(--border); cursor: pointer; font-family: inherit; transition: all 0.2s; }
+  .reset-btn:hover { background: #7c2d12; color: #f97316; border-color: #f97316; }
+
+  .footer { margin-top: 48px; padding: 20px 0; border-top: 1px solid #0f1a25; font-size: 11px; color: var(--text-ghost); line-height: 1.7; font-family: 'IBM Plex Sans', sans-serif; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+  .footer strong { color: var(--text-faint); }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .phase-body { animation: fadeIn 0.25s ease; }
+  @keyframes checkPop { 0% { transform: scale(1); } 50% { transform: scale(1.3); } 100% { transform: scale(1); } }
+  .check-pop { animation: checkPop 0.25s ease; }
+
+  @media (max-width: 640px) {
+    .header { padding: 32px 16px 0; }
+    .header h1 { font-size: 26px; }
+    .content { padding: 24px 16px 60px; }
+    .lab-card { flex-direction: column; align-items: flex-start; gap: 10px; }
+    .cert-card { flex-wrap: wrap; }
+    .cert-dots { margin-left: 0; margin-top: 4px; }
+    .weekly-day-name { min-width: 70px; font-size: 11px; }
+    .tab { padding: 8px 12px; font-size: 10px; letter-spacing: 1px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <div class="header-tag">AI/ML Security Assessment Track</div>
+    <h1>AI/ML Security<br><span>Assessment Roadmap</span></h1>
+    <p>A structured path from zero to professional-grade AI & ML security assessments. Built for red teamers, AI safety engineers, ML security researchers, and auditors.</p>
+    <div class="overall-progress">
+      <span class="overall-progress-label">Progress</span>
+      <div class="overall-progress-bar">
+        <div class="overall-progress-fill" id="overall-fill" style="width: 0%"></div>
+      </div>
+      <span class="overall-progress-text" id="overall-text">0%</span>
+    </div>
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('roadmap', this)">◈ Roadmap</button>
+      <button class="tab" onclick="switchTab('weekly', this)">🗓 Weekly</button>
+      <button class="tab" onclick="switchTab('labs', this)">⚡ Labs</button>
+      <button class="tab" onclick="switchTab('certs', this)">◆ Certs</button>
+    </div>
+  </div>
+</div>
+
+<div class="content">
+  <div id="tab-roadmap" class="tab-panel active"></div>
+  <div id="tab-weekly" class="tab-panel"></div>
+  <div id="tab-labs" class="tab-panel"></div>
+  <div id="tab-certs" class="tab-panel"></div>
+
+  <div class="footer">
+    <div><strong>Assessment-first mindset:</strong> At every phase, practice writing findings. Even while learning foundations, document vulnerabilities you discover as if they were real assessment findings — with evidence, risk rating, and remediation. This habit separates good assessors from great ones.</div>
+    <button class="reset-btn" onclick="resetAllProgress()">Reset All Progress</button>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'ai-security-roadmap-progress';
+const WEEKLY_KEY = 'ai-roadmap-weekly';
+
+function loadProgress() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; } catch(e) { return {}; } }
+function saveProgress(d) { localStorage.setItem(STORAGE_KEY, JSON.stringify(d)); }
+function resetAllProgress() { if (confirm('Reset all progress? This cannot be undone.')) { localStorage.removeItem(STORAGE_KEY); localStorage.removeItem(WEEKLY_KEY); renderRoadmap(); renderWeekly(); updateOverallProgress(); } }
+function topicKey(pid, idx) { return 'p'+pid+'t'+idx; }
+
+const phases = [
+  { id:1, title:"FOUNDATIONS", subtitle:"Weeks 1–4", color:"#0f3d3d", accent:"#14b8a6", icon:"◈",
+    description:"Build your ML/AI & security baseline before touching assessment tools. Understand how models work, how they're deployed, and where the attack surface lives.",
+    topics:[
+      { name:"ML/AI Fundamentals for Security", details:"Neural network architectures (transformers, CNNs, RNNs), training pipelines (data collection → preprocessing → training → evaluation → deployment), loss functions, gradient descent, tokenization, embeddings, attention mechanisms. You must understand how models learn to understand how they break.",
+        links:[{text:"Fast.ai — Practical Deep Learning",url:"https://course.fast.ai/",type:"learn"},{text:"3Blue1Brown — Neural Networks",url:"https://www.youtube.com/playlist?list=PLZHQObOWTQDNU6R1_67000Dx_ZCJB-3pi",type:"learn"},{text:"Stanford CS229 — ML",url:"https://cs229.stanford.edu/",type:"learn"},{text:"Hugging Face Course",url:"https://huggingface.co/learn/nlp-course",type:"learn"}]},
+      { name:"LLM Architecture & Inference", details:"Transformer internals (self-attention, positional encoding, KV cache), tokenizer mechanics (BPE, SentencePiece), inference optimization (quantization, pruning, distillation), context windows, temperature/top-p sampling, system prompts vs user prompts.",
+        links:[{text:"Illustrated Transformer",url:"https://jalammar.github.io/illustrated-transformer/",type:"learn"},{text:"Anthropic — Transformer Circuits",url:"https://transformer-circuits.pub/",type:"learn"},{text:"LLM Visualization",url:"https://bbycroft.net/llm",type:"learn"},{text:"Andrej Karpathy — GPT from Scratch",url:"https://www.youtube.com/watch?v=kCc8FmEb1nY",type:"learn"}]},
+      { name:"AI/ML Infrastructure Overview", details:"Model serving (vLLM, TGI, Triton), orchestration (Kubernetes, Ray), model registries (MLflow, Weights & Biases), feature stores, vector databases (Pinecone, Weaviate, Qdrant), GPU clusters, training infrastructure (PyTorch, JAX), API gateways for LLM endpoints.",
+        links:[{text:"MLOps Guide",url:"https://ml-ops.org/",type:"learn"},{text:"vLLM Project",url:"https://github.com/vllm-project/vllm",type:"tool"},{text:"MLflow Documentation",url:"https://mlflow.org/docs/latest/index.html",type:"learn"},{text:"Ray Documentation",url:"https://docs.ray.io/en/latest/",type:"learn"}]},
+      { name:"AI Threat Landscape Overview", details:"OWASP Top 10 for LLMs, MITRE ATLAS (Adversarial Threat Landscape for AI Systems), NIST AI Risk Management Framework. Understand the taxonomy: prompt injection, training data poisoning, model theft, supply chain attacks, inference attacks.",
+        links:[{text:"OWASP Top 10 for LLMs",url:"https://owasp.org/www-project-top-10-for-large-language-model-applications/",type:"learn"},{text:"MITRE ATLAS",url:"https://atlas.mitre.org/",type:"learn"},{text:"NIST AI RMF",url:"https://www.nist.gov/artificial-intelligence/executive-order-safe-secure-and-trustworthy-ai",type:"learn"},{text:"Anthropic — AI Safety Research",url:"https://www.anthropic.com/research",type:"learn"}]}
+    ],
+    resources:[{text:"Fast.ai Practical Deep Learning",url:"https://course.fast.ai/"},{text:"OWASP Top 10 for LLM Applications",url:"https://owasp.org/www-project-top-10-for-large-language-model-applications/"},{text:"MITRE ATLAS Matrix",url:"https://atlas.mitre.org/"},{text:"Hugging Face NLP Course",url:"https://huggingface.co/learn/nlp-course"}]
+  },
+  { id:2, title:"PROMPT INJECTION & LLM ATTACKS", subtitle:"Weeks 5–8", color:"#7c2d12", accent:"#f97316", icon:"⬡",
+    description:"Prompt injection is the #1 vulnerability in LLM-powered applications. Master both direct and indirect injection, jailbreaks, and output manipulation.",
+    topics:[
+      { name:"Direct Prompt Injection", details:"System prompt extraction, instruction override, role-playing exploits, payload smuggling via encoding (base64, ROT13, Unicode), delimiter confusion, few-shot poisoning, context window overflow attacks.",
+        links:[{text:"Prompt Injection Primer",url:"https://simonwillison.net/2023/Apr/14/worst-that-can-happen/",type:"learn"},{text:"OWASP — Prompt Injection",url:"https://owasp.org/www-project-top-10-for-large-language-model-applications/",type:"learn"},{text:"Greshake et al. — Prompt Injection Paper",url:"https://arxiv.org/abs/2302.12173",type:"learn"},{text:"Gandalf — Prompt Injection CTF",url:"https://gandalf.lakera.ai/",type:"tool"}]},
+      { name:"Indirect Prompt Injection", details:"Injecting instructions via retrieved documents (RAG poisoning), web content, email bodies, images with embedded text, tool/function call manipulation, multi-modal injection via images and audio.",
+        links:[{text:"Greshake — Indirect Injection",url:"https://arxiv.org/abs/2302.12173",type:"learn"},{text:"BIPIA Benchmark",url:"https://github.com/microsoft/BIPIA",type:"tool"},{text:"Markdownimages Attack",url:"https://embracethered.com/blog/posts/2023/bing-chat-data-exfiltration-poc-and-fix/",type:"learn"},{text:"InjectAgent Benchmark",url:"https://github.com/uiuc-kang-lab/InjectAgent",type:"tool"}]},
+      { name:"Jailbreaking & Guardrail Bypass", details:"DAN (Do Anything Now) variants, multi-turn jailbreaks, crescendo attacks, context-shifting, system prompt leaking, many-shot jailbreaking, tree-of-attacks, AutoDAN, GCG adversarial suffixes, virtual context attacks.",
+        links:[{text:"Anthropic — Many-Shot Jailbreaking",url:"https://www.anthropic.com/research/many-shot-jailbreaking",type:"learn"},{text:"JailbreakBench",url:"https://github.com/JailbreakBench/jailbreakbench",type:"tool"},{text:"HarmBench",url:"https://github.com/centerforaisafety/HarmBench",type:"tool"},{text:"AutoDAN Paper",url:"https://arxiv.org/abs/2310.04451",type:"learn"}]},
+      { name:"Output Manipulation & Weaponization", details:"Forcing models to produce malicious code, social engineering scripts, phishing content, misinformation. Exfiltrating data through model outputs. Manipulating function/tool calls to execute unintended actions.",
+        links:[{text:"OWASP — Insecure Output Handling",url:"https://owasp.org/www-project-top-10-for-large-language-model-applications/",type:"learn"},{text:"Prompt Injection in Agents",url:"https://arxiv.org/abs/2403.02691",type:"learn"},{text:"ToolSword Benchmark",url:"https://github.com/Junjie-Ye/ToolSword",type:"tool"}]}
+    ],
+    resources:[{text:"Simon Willison — Prompt Injection",url:"https://simonwillison.net/series/prompt-injection/"},{text:"Lakera — AI Security",url:"https://www.lakera.ai/blog"},{text:"Embrace The Red — AI Red Teaming Blog",url:"https://embracethered.com/"},{text:"JailbreakBench Leaderboard",url:"https://github.com/JailbreakBench/jailbreakbench"}]
+  },
+  { id:3, title:"ASSESSMENT TOOLING", subtitle:"Weeks 9–13", color:"#1e3a5f", accent:"#60a5fa", icon:"◆",
+    description:"Learn the tools that make up a professional AI/ML security assessment toolkit — from automated scanners to red teaming frameworks.",
+    topics:[
+      { name:"LLM Red Teaming Frameworks", details:"Garak (LLM vulnerability scanner), PyRIT (Microsoft's AI red teaming toolkit), Counterfit (adversarial ML), ART (Adversarial Robustness Toolbox by IBM), Promptfoo (prompt testing). Run these against every model you assess.",
+        links:[{text:"Garak — LLM Scanner",url:"https://github.com/leondz/garak",type:"tool"},{text:"PyRIT — Microsoft",url:"https://github.com/Azure/PyRIT",type:"tool"},{text:"ART — IBM",url:"https://github.com/Trusted-AI/adversarial-robustness-toolbox",type:"tool"},{text:"Promptfoo",url:"https://github.com/promptfoo/promptfoo",type:"tool"}]},
+      { name:"ML Pipeline Security Scanners", details:"Trivy (container/IaC scanning for ML infra), Checkov (IaC), modelscan (serialized model scanning for pickles/safetensors), ModelScan by ProtectAI, Semgrep for ML code patterns.",
+        links:[{text:"ModelScan — ProtectAI",url:"https://github.com/protectai/modelscan",type:"tool"},{text:"Trivy",url:"https://github.com/aquasecurity/trivy",type:"tool"},{text:"Fickling — Pickle Scanner",url:"https://github.com/trailofbits/fickling",type:"tool"},{text:"NB Defense — Notebook Security",url:"https://github.com/protectai/nbdefense",type:"tool"}]},
+      { name:"Adversarial ML Toolkits", details:"Foolbox, CleverHans, TextAttack (NLP adversarial attacks), AugLy (data augmentation for robustness testing). Test model robustness against adversarial inputs across modalities.",
+        links:[{text:"TextAttack",url:"https://github.com/QData/TextAttack",type:"tool"},{text:"Foolbox",url:"https://github.com/bethgelab/foolbox",type:"tool"},{text:"CleverHans",url:"https://github.com/cleverhans-lab/cleverhans",type:"tool"},{text:"AugLy — Meta",url:"https://github.com/facebookresearch/AugLy",type:"tool"}]},
+      { name:"Custom Assessment Scripts", details:"Write Python scripts to: probe model APIs for information disclosure, test rate limiting and auth on inference endpoints, fuzz model inputs, enumerate exposed model artifacts (weights, configs, tokenizers), test embedding injection in vector databases.",
+        links:[{text:"LangChain Security Docs",url:"https://python.langchain.com/docs/security",type:"learn"},{text:"Hugging Face — Security",url:"https://huggingface.co/docs/hub/security",type:"learn"},{text:"Python Requests Library",url:"https://docs.python-requests.org/",type:"tool"}]}
+    ],
+    resources:[{text:"Garak LLM Scanner",url:"https://github.com/leondz/garak"},{text:"PyRIT by Microsoft",url:"https://github.com/Azure/PyRIT"},{text:"ProtectAI Tools Suite",url:"https://protectai.com/"},{text:"NIST AI Red Teaming",url:"https://www.nist.gov/artificial-intelligence"}]
+  },
+  { id:4, title:"ML PIPELINE & MODEL ATTACKS", subtitle:"Weeks 14–19", color:"#991b1b", accent:"#ef4444", icon:"✦",
+    description:"Understand real-world attack chains targeting ML systems — from training data poisoning to model theft and supply chain compromise.",
+    topics:[
+      { name:"Training Data Poisoning", details:"Backdoor attacks (trojans), data poisoning for classification shift, label flipping, clean-label attacks, poisoning in federated learning, RAG data store poisoning, fine-tuning data manipulation.",
+        links:[{text:"MITRE ATLAS — Data Poisoning",url:"https://atlas.mitre.org/techniques/AML.T0020",type:"learn"},{text:"Sleeper Agents Paper — Anthropic",url:"https://www.anthropic.com/research/sleeper-agents-training-deceptive-llms-that-persist-through-safety-training",type:"learn"},{text:"Poisoning Web-Scale Datasets",url:"https://arxiv.org/abs/2302.10149",type:"learn"},{text:"BackdoorBench",url:"https://github.com/SCLBD/BackdoorBench",type:"tool"}]},
+      { name:"Model Extraction & Theft", details:"Query-based model stealing, side-channel attacks on inference APIs, distillation attacks, hyperparameter extraction, architecture recovery, API abuse for training data reconstruction.",
+        links:[{text:"MITRE ATLAS — Model Theft",url:"https://atlas.mitre.org/techniques/AML.T0044",type:"learn"},{text:"Stealing ML Models via APIs",url:"https://arxiv.org/abs/1609.02943",type:"learn"},{text:"Model Extraction Survey",url:"https://arxiv.org/abs/2312.05386",type:"learn"}]},
+      { name:"Model Supply Chain Attacks", details:"Malicious model files (pickle deserialization RCE), trojaned pre-trained models on Hugging Face/PyTorch Hub, compromised training frameworks, dependency confusion in ML pipelines, malicious custom layers.",
+        links:[{text:"Safetensors (secure format)",url:"https://github.com/huggingface/safetensors",type:"tool"},{text:"Fickling — Pickle Exploits",url:"https://github.com/trailofbits/fickling",type:"tool"},{text:"Hugging Face — Security Scanning",url:"https://huggingface.co/docs/hub/security-malware",type:"learn"},{text:"MITRE ATLAS — Supply Chain",url:"https://atlas.mitre.org/techniques/AML.T0010",type:"learn"}]},
+      { name:"Inference & Privacy Attacks", details:"Membership inference (was this data in training?), model inversion (reconstruct training data), attribute inference, differential privacy failures, PII extraction from LLMs, training data memorization.",
+        links:[{text:"Extracting Training Data from LLMs",url:"https://arxiv.org/abs/2012.07805",type:"learn"},{text:"Membership Inference Attacks",url:"https://arxiv.org/abs/1610.05820",type:"learn"},{text:"MITRE ATLAS — Inference",url:"https://atlas.mitre.org/techniques/AML.T0024",type:"learn"},{text:"ML Privacy Meter",url:"https://github.com/privacytrustlab/ml_privacy_meter",type:"tool"}]}
+    ],
+    resources:[{text:"MITRE ATLAS Full Matrix",url:"https://atlas.mitre.org/matrices/ATLAS"},{text:"Anthropic Safety Research",url:"https://www.anthropic.com/research"},{text:"Trail of Bits — AI/ML Security",url:"https://blog.trailofbits.com/"},{text:"ProtectAI Threat Research",url:"https://protectai.com/"}]
+  },
+  { id:5, title:"AI GOVERNANCE & COMPLIANCE", subtitle:"Weeks 20–23", color:"#1e3a5f", accent:"#3b82f6", icon:"◇",
+    description:"Map your findings to the frameworks, regulations, and standards that organizations deploying AI must comply with.",
+    topics:[
+      { name:"NIST AI Risk Management Framework", details:"The gold standard for AI risk. Understand the Govern, Map, Measure, Manage functions. AI RMF Playbook. Trustworthy AI characteristics: valid/reliable, safe, secure, accountable, transparent, explainable, privacy-enhanced, fair.",
+        links:[{text:"NIST AI RMF",url:"https://www.nist.gov/itl/ai-risk-management-framework",type:"learn"},{text:"AI RMF Playbook",url:"https://airc.nist.gov/AI_RMF_Knowledge_Base/Playbook",type:"learn"},{text:"NIST AI 600-1 (GenAI Profile)",url:"https://www.nist.gov/artificial-intelligence/executive-order-safe-secure-and-trustworthy-ai",type:"learn"}]},
+      { name:"EU AI Act & Global Regulation", details:"Risk classification (unacceptable, high, limited, minimal risk), conformity assessments, prohibited practices, transparency obligations, GDPR intersection (Article 22 — automated decision-making), UK AI Safety Institute, China's AI regulations.",
+        links:[{text:"EU AI Act Full Text",url:"https://artificialintelligenceact.eu/",type:"learn"},{text:"EU AI Act Compliance Checker",url:"https://artificialintelligenceact.eu/assessment/eu-ai-act-compliance-checker/",type:"tool"},{text:"OECD AI Policy Observatory",url:"https://oecd.ai/",type:"learn"}]},
+      { name:"AI Security Assessment Reporting", details:"Structure: Executive Summary → AI System Description → Threat Model → Findings (severity-rated) → Remediation. Each finding needs: vulnerability type (OWASP/ATLAS mapping), evidence (prompts/responses), blast radius, remediation steps with implementation guidance.",
+        links:[{text:"OWASP LLM Top 10 Mapping",url:"https://owasp.org/www-project-top-10-for-large-language-model-applications/",type:"learn"},{text:"CVSS Calculator",url:"https://www.first.org/cvss/calculator/3.1",type:"tool"},{text:"MITRE ATLAS Techniques",url:"https://atlas.mitre.org/techniques",type:"learn"}]},
+      { name:"Responsible AI & Bias Auditing", details:"Fairness metrics (demographic parity, equalized odds, calibration), bias detection in training data and outputs, model cards and datasheets, algorithmic impact assessments, AI transparency reporting.",
+        links:[{text:"Google Model Cards",url:"https://modelcards.withgoogle.com/about",type:"learn"},{text:"Aequitas — Bias Audit Tool",url:"https://github.com/dssg/aequitas",type:"tool"},{text:"AI Fairness 360 — IBM",url:"https://github.com/Trusted-AI/AIF360",type:"tool"},{text:"Datasheets for Datasets",url:"https://arxiv.org/abs/1803.09010",type:"learn"}]}
+    ],
+    resources:[{text:"NIST AI RMF Full Framework",url:"https://www.nist.gov/itl/ai-risk-management-framework"},{text:"EU AI Act Explorer",url:"https://artificialintelligenceact.eu/"},{text:"OECD AI Policy Observatory",url:"https://oecd.ai/"},{text:"ISO/IEC 42001 — AI Management System",url:"https://www.iso.org/standard/81230.html"}]
+  },
+  { id:6, title:"ADVANCED & SPECIALIZATION", subtitle:"Weeks 24–30+", color:"#581c87", accent:"#c084fc", icon:"❖",
+    description:"Specialize in high-value AI security assessment areas and build your professional edge in this rapidly evolving field.",
+    topics:[
+      { name:"Agentic AI & Tool-Use Security", details:"Assess AI agents with tool access: code execution sandboxing, API call authorization, chain-of-thought manipulation, agent goal hijacking, multi-agent system attacks, MCP (Model Context Protocol) security, function calling injection.",
+        links:[{text:"Anthropic — Tool Use Docs",url:"https://docs.anthropic.com/en/docs/build-with-claude/tool-use",type:"learn"},{text:"AgentDojo Benchmark",url:"https://github.com/ethz-spylab/agentdojo",type:"tool"},{text:"OWASP — Excessive Agency",url:"https://owasp.org/www-project-top-10-for-large-language-model-applications/",type:"learn"},{text:"MCP Specification",url:"https://modelcontextprotocol.io/",type:"learn"}]},
+      { name:"RAG System Security", details:"Vector database poisoning, embedding space attacks, retrieval manipulation, document injection, context window overflow via retrieved docs, metadata injection, hybrid search exploitation.",
+        links:[{text:"RAG Security Overview",url:"https://owasp.org/www-project-top-10-for-large-language-model-applications/",type:"learn"},{text:"LlamaIndex Security",url:"https://docs.llamaindex.ai/en/stable/",type:"learn"},{text:"Weaviate Security Docs",url:"https://weaviate.io/developers/weaviate",type:"learn"}]},
+      { name:"AI Infrastructure Hardening", details:"Secure GPU cluster management, model serving endpoint auth/authz, inference API rate limiting and abuse prevention, model weight encryption at rest and in transit, secure model deployment pipelines (CI/CD for ML), Kubernetes security for ML workloads.",
+        links:[{text:"NVIDIA Triton Security",url:"https://github.com/triton-inference-server/server",type:"learn"},{text:"Kubernetes Security Best Practices",url:"https://kubernetes.io/docs/concepts/security/",type:"learn"},{text:"MLSecOps Reference",url:"https://mlsecops.com/",type:"learn"},{text:"vLLM Deployment Guide",url:"https://docs.vllm.ai/en/latest/",type:"learn"}]},
+      { name:"Multimodal & Emerging Attack Surfaces", details:"Vision-language model attacks (adversarial images, typographic attacks), audio model manipulation, video understanding exploits, cross-modal injection, deepfake detection evasion, AI-generated content watermarking circumvention.",
+        links:[{text:"Typographic Attacks Paper",url:"https://arxiv.org/abs/2106.09413",type:"learn"},{text:"Adversarial Patches — Physical Attacks",url:"https://arxiv.org/abs/1712.09665",type:"learn"},{text:"C2PA — Content Authenticity",url:"https://c2pa.org/",type:"learn"},{text:"Robust Vision Benchmark",url:"https://robustbench.github.io/",type:"tool"}]}
+    ],
+    resources:[{text:"Anthropic Research Publications",url:"https://www.anthropic.com/research"},{text:"Google DeepMind Safety Research",url:"https://deepmind.google/research/"},{text:"SANS AI Security Training",url:"https://www.sans.org/"},{text:"AI Village — DEF CON",url:"https://aivillage.org/"}]
+  }
+];
+
+const weeklyHabits = [
+  {day:"Monday",task:"Read an AI security blog post, paper, or advisory (Anthropic, OpenAI, MITRE ATLAS)",color:"#14b8a6"},
+  {day:"Tuesday",task:"Hands-on lab — run Garak/PyRIT against a local model, try prompt injection CTFs",color:"#f97316"},
+  {day:"Wednesday",task:"Tool practice — scan a model with ModelScan, test a RAG pipeline, audit an LLM endpoint",color:"#60a5fa"},
+  {day:"Thursday",task:"Study MITRE ATLAS techniques + OWASP LLM Top 10 + a real AI incident case study",color:"#ef4444"},
+  {day:"Friday",task:"Write mock findings / practice AI security assessment reporting",color:"#3b82f6"},
+  {day:"Saturday",task:"AI red teaming practice — jailbreak research, adversarial ML experiments, CTFs",color:"#c084fc"},
+  {day:"Sunday",task:"Rest — skim AI safety newsletters, watch an AI Village or conference talk",color:"#52525b"}
+];
+
+const labs = [
+  {name:"Gandalf — Lakera",type:"free",focus:"Prompt injection CTF (levels of difficulty)",url:"https://gandalf.lakera.ai/"},
+  {name:"Damn Vulnerable LLM Agent",type:"free",focus:"Vulnerable LLM agent exploitation",url:"https://github.com/WithSecureLabs/damn-vulnerable-llm-agent"},
+  {name:"AI Goat — OWASP",type:"free",focus:"Vulnerable-by-design AI environments",url:"https://github.com/dhammon/ai-goat"},
+  {name:"Giskard Red Teaming",type:"freemium",focus:"Automated LLM vulnerability detection",url:"https://www.giskard.ai/"},
+  {name:"Crucible — Dreadnode",type:"free",focus:"AI/ML red team challenges & CTF",url:"https://crucible.dreadnode.io/"},
+  {name:"HackAPrompt",type:"free",focus:"Prompt injection competition & dataset",url:"https://www.aicrowd.com/challenges/hackaprompt-2023"},
+  {name:"Adversarial Robustness Toolbox Labs",type:"free",focus:"Adversarial ML hands-on tutorials",url:"https://github.com/Trusted-AI/adversarial-robustness-toolbox"},
+  {name:"AI Village CTF Archives",type:"free",focus:"DEF CON AI hacking challenge archives",url:"https://aivillage.org/"}
+];
+
+const certs = [
+  {name:"OWASP AI Security Fundamentals",stage:"Foundation",difficulty:1,url:"https://owasp.org/www-project-top-10-for-large-language-model-applications/"},
+  {name:"Google Professional ML Engineer",stage:"ML Core",difficulty:2,url:"https://cloud.google.com/learn/certification/machine-learning-engineer"},
+  {name:"AWS Machine Learning Specialty",stage:"Cloud ML",difficulty:2,url:"https://aws.amazon.com/certification/certified-machine-learning-specialty/"},
+  {name:"GIAC Machine Learning Security (GMLS)",stage:"Specialization",difficulty:3,url:"https://www.giac.org/certifications/machine-learning-security-gmls/"},
+  {name:"Offensive Security OSCP + AI Red Teaming",stage:"Offensive Edge",difficulty:4,url:"https://www.offsec.com/courses-and-certifications/"}
+];
+
+// ========== PROGRESS ==========
+function updateOverallProgress() {
+  let total=0, done=0; const d=loadProgress();
+  phases.forEach(p => p.topics.forEach((_,j) => { total++; if(d[topicKey(p.id,j)]) done++; }));
+  const pct = total>0 ? Math.round((done/total)*100) : 0;
+  document.getElementById('overall-fill').style.width = pct+'%';
+  document.getElementById('overall-text').textContent = pct+'%';
+  document.getElementById('overall-fill').style.background = pct===100 ? 'linear-gradient(90deg, #22c55e, #4ade80)' : 'linear-gradient(90deg, #00d4ff, #06b6d4)';
+}
+
+function toggleTopic(pid, idx) {
+  const key=topicKey(pid,idx), d=loadProgress(); d[key]=!d[key]; saveProgress(d);
+  const cb=document.getElementById('cb-'+key), card=document.getElementById('card-'+key);
+  if(cb){cb.classList.toggle('checked',d[key]);cb.textContent=d[key]?'✓':'';cb.classList.add('check-pop');setTimeout(()=>cb.classList.remove('check-pop'),300);}
+  if(card) card.classList.toggle('completed',d[key]);
+  updatePhaseProgress(pid); updateOverallProgress();
+}
+
+function updatePhaseProgress(pid) {
+  const phase=phases.find(p=>p.id===pid), d=loadProgress();
+  let done=0; phase.topics.forEach((_,j)=>{if(d[topicKey(pid,j)])done++;});
+  const total=phase.topics.length, pct=Math.round((done/total)*100);
+  const fill=document.getElementById('phase-fill-'+pid), mini=document.getElementById('phase-mini-'+pid), node=document.getElementById('phase-node-'+pid);
+  if(fill) fill.style.width=pct+'%';
+  if(mini){mini.textContent=done+'/'+total; mini.classList.toggle('done',done===total);}
+  if(node) node.classList.toggle('completed',done===total);
+}
+
+// ========== RENDER ==========
+function renderRoadmap() {
+  const container=document.getElementById('tab-roadmap'), d=loadProgress();
+  let html='';
+  phases.forEach((phase,i) => {
+    const nextAccent=i<phases.length-1?phases[i+1].accent:phase.accent;
+    let done=0; phase.topics.forEach((_,j)=>{if(d[topicKey(phase.id,j)])done++;});
+    const total=phase.topics.length, pct=Math.round((done/total)*100), allDone=done===total;
+    html+=`<div class="phase" id="phase-${phase.id}">
+      ${i<phases.length-1?`<div class="phase-connector" style="background:linear-gradient(180deg,${phase.accent}44,${nextAccent}44)"></div>`:''}
+      <button class="phase-header" onclick="togglePhase(${phase.id})" style="border-color:transparent">
+        <div class="phase-node ${allDone?'completed':''}" id="phase-node-${phase.id}" style="background:${phase.color};border-color:${phase.accent}">${allDone?'':phase.icon}</div>
+        <div style="flex:1">
+          <div style="display:flex;align-items:baseline">
+            <span class="phase-label" style="color:${phase.accent}">PHASE ${phase.id}</span>
+            <span class="phase-subtitle">${phase.subtitle}</span>
+            <span class="phase-progress-mini ${allDone?'done':''}" id="phase-mini-${phase.id}">${done}/${total}</span>
+          </div>
+          <div class="phase-title">${phase.title}</div>
+          <div class="phase-progress-bar"><div class="phase-progress-fill" id="phase-fill-${phase.id}" style="width:${pct}%;background:${phase.accent}"></div></div>
+        </div>
+        <span class="phase-chevron">▾</span>
+      </button>
+      <div class="phase-body" style="border-color:${phase.accent}33">
+        <div class="phase-desc" style="border-left-color:${phase.accent}44">${phase.description}</div>
+        <div>${phase.topics.map((t,j)=>{const key=topicKey(phase.id,j),checked=!!d[key];
+          return`<div class="topic ${checked?'completed':''}" id="card-${key}">
+            <div class="topic-header">
+              <button class="topic-checkbox ${checked?'checked':''}" id="cb-${key}" onclick="event.stopPropagation();toggleTopic(${phase.id},${j})">${checked?'✓':''}</button>
+              <div class="topic-name" style="color:${phase.accent}"><span class="topic-dot" style="background:${phase.accent}"></span>${t.name}</div>
+            </div>
+            <div class="topic-details">${t.details}</div>
+            ${t.links&&t.links.length?`<div class="topic-links">${t.links.map(l=>`<a href="${l.url}" target="_blank" rel="noopener noreferrer" class="topic-link-tag ${l.type}"><span class="topic-link-icon">${l.type==='learn'?'📖':'⚙'}</span>${l.text}</a>`).join('')}</div>`:''}</div>`}).join('')}</div>
+        <div class="resources"><div class="resources-label">KEY RESOURCES</div>
+          ${phase.resources.map(r=>`<div class="resource-item"><span class="resource-dot" style="color:${phase.accent}">■</span><a href="${r.url}" target="_blank" rel="noopener noreferrer" class="resource-link">${r.text}</a></div>`).join('')}
+        </div>
+      </div></div>`;
+  });
+  container.innerHTML=html;
+}
+
+function getWeekId(){const n=new Date(),s=new Date(n.getFullYear(),0,1),w=Math.ceil(((n-s)/864e5+s.getDay()+1)/7);return n.getFullYear()+'-W'+w;}
+function loadWeekly(){try{const s=JSON.parse(localStorage.getItem(WEEKLY_KEY));if(s&&s.week===getWeekId())return s.days||{};return{};}catch(e){return{};}}
+function saveWeekly(days){localStorage.setItem(WEEKLY_KEY,JSON.stringify({week:getWeekId(),days}));}
+
+function toggleWeekly(i){
+  const days=loadWeekly(); days[i]=!days[i]; saveWeekly(days);
+  const cb=document.getElementById('wcb-'+i), row=document.getElementById('wday-'+i);
+  if(cb){cb.classList.toggle('checked',days[i]);cb.textContent=days[i]?'✓':'';cb.classList.add('check-pop');setTimeout(()=>cb.classList.remove('check-pop'),300);}
+  if(row) row.classList.toggle('checked-day',days[i]);
+  updateWeeklyCount();
+}
+function updateWeeklyCount(){const days=loadWeekly(),done=Object.values(days).filter(Boolean).length,el=document.getElementById('weekly-count');if(el)el.innerHTML=`<strong>${done}/7</strong> completed this week (${getWeekId()})`;}
+function resetWeekly(){localStorage.removeItem(WEEKLY_KEY);renderWeekly();}
+
+function renderWeekly(){
+  const container=document.getElementById('tab-weekly'), days=loadWeekly(), done=Object.values(days).filter(Boolean).length;
+  let html=`<p class="intro-text">Repeat this cycle every week. Progress auto-resets each week — build the habit, not just the knowledge. The best AI security assessors stay current in this fast-moving field.</p>`;
+  weeklyHabits.forEach((h,i)=>{const checked=!!days[i];
+    html+=`<div class="weekly-day ${checked?'checked-day':''}" id="wday-${i}">
+      <button class="weekly-checkbox ${checked?'checked':''}" id="wcb-${i}" onclick="toggleWeekly(${i})">${checked?'✓':''}</button>
+      <div class="weekly-day-name" style="color:${h.color}">${h.day}</div>
+      <span class="weekly-arrow">→</span>
+      <div class="weekly-task">${h.task}</div></div>`;
+  });
+  html+=`<div class="weekly-reset-row"><div class="weekly-streak" id="weekly-count"><strong>${done}/7</strong> completed this week (${getWeekId()})</div><button class="reset-btn" onclick="resetWeekly()">Reset Week</button></div>`;
+  container.innerHTML=html;
+}
+
+function renderLabs(){
+  const c=document.getElementById('tab-labs');let h='<p class="intro-text">Hands-on practice is non-negotiable. These platforms let you break AI systems in safe environments — from prompt injection CTFs to adversarial ML challenges.</p>';
+  labs.forEach(l=>{h+=`<div class="lab-card"><div><a href="${l.url}" target="_blank" rel="noopener noreferrer" class="lab-link">${l.name}</a><div class="lab-focus">${l.focus}</div></div><span class="lab-badge ${l.type}">${l.type.toUpperCase()}</span></div>`;});
+  c.innerHTML=h;
+}
+
+function renderCerts(){
+  const c=document.getElementById('tab-certs');let h='<p class="intro-text">AI security is an emerging field — certifications are still catching up. Prioritize practical skills and contributions to OWASP/MITRE ATLAS. These credentials validate foundational knowledge.</p>';
+  certs.forEach((cert,i)=>{let dots='';for(let d=0;d<4;d++)dots+=`<div class="cert-dot ${d<cert.difficulty?'filled':'empty'}"></div>`;
+    h+=`<div class="cert-card"><div class="cert-num">${i+1}</div><div style="flex:1"><a href="${cert.url}" target="_blank" rel="noopener noreferrer" class="cert-link">${cert.name}</a><div class="cert-stage">${cert.stage}</div></div><div class="cert-dots">${dots}</div></div>`;});
+  c.innerHTML=h;
+}
+
+function togglePhase(id){
+  const el=document.getElementById('phase-'+id), wasOpen=el.classList.contains('open');
+  document.querySelectorAll('.phase').forEach(p=>{p.classList.remove('open');const h=p.querySelector('.phase-header');if(h)h.style.borderColor='transparent';});
+  if(!wasOpen){el.classList.add('open');const phase=phases.find(p=>p.id===id),hdr=el.querySelector('.phase-header');if(hdr)hdr.style.borderColor=phase.accent+'33';}
+}
+
+function switchTab(name,btn){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-'+name).classList.add('active');
+}
+
+renderRoadmap(); renderWeekly(); renderLabs(); renderCerts(); updateOverallProgress();
+</script>
+</body>
+</html>
